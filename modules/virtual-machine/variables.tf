@@ -28,4 +28,8 @@ variable "data_disks" {
   }))
   default = {}
 }
-variable "tags" { type = map(string); default = {} }
+variable "tags" {
+  type        = map(string)
+  description = "Resource tags."
+  default     = {}
+}
