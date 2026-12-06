@@ -82,5 +82,5 @@ Production-grade, modular Infrastructure-as-Code (IaC) framework engineered for 
 ## ?? Author & Architecture Inquiries
 
 **Gunjan Kumar Gaurav**  
-*Senior Cloud & DevSecOps Consultant | Azure Solutions Architect Expert (AZ-305)*  
+*Cloud and DevOps Engineer | Azure Solutions Architect Expert (AZ-305)*  
 LinkedIn: [linkedin.com/in/gunjan-gaurav](https://www.linkedin.com/in/gunjan-gaurav) | Email: `gunjankumargaurav7@gmail.com`
