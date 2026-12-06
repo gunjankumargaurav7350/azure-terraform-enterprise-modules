@@ -96,7 +96,7 @@ variable "http_listeners" {
   default     = {}
 }
 
-variable "request_routing_rule" {
+variable "request_routing_rules" {
   type = map(object({
     rule_type                  = string
     http_listener_name         = string
