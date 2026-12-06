@@ -97,3 +97,27 @@ key_vaults = {
     tags = { Tier = "Security", Compliance = "CIS-Benchmark" }
   }
 }
+
+virtual_machine_groups = {
+  "app-compute-prod" = {
+    location           = "centralindia"
+    resource_group_key = "rg-enterprise-spoke-prod"
+    vms = {
+      "vm-app-prod-01" = {
+        size           = "Standard_D2s_v5"
+        admin_username = "azureops"
+        vnet_key       = "vnet-spoke-prod-001"
+        subnet_name    = "snet-app-tier"
+        os_disk_type   = "Premium_LRS"
+        zone           = "1"
+        image = {
+          publisher = "Canonical"
+          offer     = "0001-com-ubuntu-server-jammy"
+          sku       = "22_04-lts-gen2"
+          version   = "latest"
+        }
+      }
+    }
+    tags = { Tier = "Compute", ManagedBy = "Terraform" }
+  }
+}

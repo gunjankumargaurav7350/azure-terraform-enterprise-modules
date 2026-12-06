@@ -45,3 +45,23 @@ module "key_vault" {
   access_policies               = each.value.access_policies
   tags                          = each.value.tags
 }
+
+module "virtual_machines" {
+  source   = "../../modules/virtual-machine"
+  for_each = var.virtual_machine_groups
+
+  location             = each.value.location
+  resource_group_name  = azurerm_resource_group.rg[each.value.resource_group_key].name
+  admin_ssh_public_key = var.admin_ssh_public_key
+  vms = {
+    for vm_name, vm in each.value.vms : vm_name => {
+      size           = vm.size
+      admin_username = vm.admin_username
+      subnet_id      = module.virtual_networks[vm.vnet_key].subnet_ids[vm.subnet_name]
+      os_disk_type   = vm.os_disk_type
+      zone           = vm.zone
+      image          = vm.image
+    }
+  }
+  tags = each.value.tags
+}

@@ -64,3 +64,32 @@ variable "key_vaults" {
     tags = map(string)
   }))
 }
+
+variable "admin_ssh_public_key" {
+  type        = string
+  description = "SSH public key applied to production Linux virtual machines."
+  default     = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8vExampleProdKeyForPlanValidationOnly ops@enterprise.local"
+}
+
+variable "virtual_machine_groups" {
+  type = map(object({
+    location           = string
+    resource_group_key = string
+    vms = map(object({
+      size           = string
+      admin_username = string
+      vnet_key       = string
+      subnet_name    = string
+      os_disk_type   = string
+      zone           = optional(string)
+      image = object({
+        publisher = string
+        offer     = string
+        sku       = string
+        version   = string
+      })
+    }))
+    tags = map(string)
+  }))
+  default = {}
+}
