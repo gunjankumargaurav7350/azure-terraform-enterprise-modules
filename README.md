@@ -26,39 +26,57 @@ Production-grade, modular Infrastructure-as-Code (IaC) framework engineered for 
 
 ```
 +-- modules/
-¦   +-- network-security-group/     # Dynamic rule matrix over maps
-¦   +-- virtual-network/            # for_each subnets with dynamic delegations
-¦   +-- application-gateway/        # Dynamic WAF listeners, pools & probes
-¦   +-- key-vault/                  # Dynamic network ACLs & access policies
-¦   +-- virtual-machine/            # for_each NICs & dynamic data disks
-¦   +-- aks-cluster/                # Dynamic AGIC ingress & secrets provider
+ï¿½   +-- network-security-group/     # Dynamic rule matrix over maps
+ï¿½   +-- virtual-network/            # for_each subnets with dynamic delegations
+ï¿½   +-- application-gateway/        # Dynamic WAF listeners, pools & probes
+ï¿½   +-- key-vault/                  # Dynamic network ACLs & access policies
+ï¿½   +-- virtual-machine/            # for_each NICs & dynamic data disks
+ï¿½   +-- aks-cluster/                # Dynamic AGIC ingress & secrets provider
 +-- environments/
-¦   +-- production/                 # Production root deployment orchestrator
-¦       +-- main.tf                 # Multi-module orchestration
-¦       +-- variables.tf            # Typed variable schemas
-¦       +-- terraform.tfvars        # Real enterprise production configuration
-¦       +-- provider.tf             # Azure remote backend locking
+ï¿½   +-- production/                 # Production root deployment orchestrator
+ï¿½       +-- main.tf                 # Multi-module orchestration
+ï¿½       +-- variables.tf            # Typed variable schemas
+ï¿½       +-- terraform.tfvars        # Real enterprise production configuration
+ï¿½       +-- provider.tf             # Azure remote backend locking
 +-- README.md
 ```
 
 ---
 
-## ?? Usage & Deployment
+## Step-by-Step Execution Guide
 
-```bash
-cd environments/production
+### Prerequisites
+- **Terraform** `>= 1.7.0`
+- **Azure CLI** (`az`) logged into your subscription (plus remote backend Storage Account if using the backend block in [environments/production/provider.tf](./environments/production/provider.tf))
 
-# 1. Format & Validate
-terraform fmt -check
-terraform validate
-
-# 2. Plan with Speculative Drift Detection
-terraform plan -out=tfplan.binary
-
-# 3. Apply changes
-terraform apply tfplan.binary
-```
-
+### Execution Steps
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/gunjankumargaurav7350/azure-terraform-enterprise-modules.git
+   cd azure-terraform-enterprise-modules
+   ```
+2. **Review and update production variables**
+   Inspect [environments/production/terraform.tfvars](./environments/production/terraform.tfvars) (which drives `resource_groups`, `network_security_groups`, `virtual_networks`, `key_vaults`, and `virtual_machine_groups` via `for_each` with `Canonical / 0001-com-ubuntu-server-jammy / 22_04-lts-gen2 / latest` on `Standard_D2s_v5`) and supply your real SSH public key via `TF_VAR_admin_ssh_public_key`.
+3. **Format and validate offline (across all modules + production root)**
+   ```bash
+   terraform fmt -check -recursive
+   terraform -chdir=environments/production init -backend=false
+   terraform -chdir=environments/production validate
+   ```
+4. **Authenticate and initialize remote state**
+   ```bash
+   az login
+   az account set --subscription "<SUBSCRIPTION_ID>"
+   terraform -chdir=environments/production init
+   ```
+5. **Plan and apply production stack**
+   ```bash
+   terraform -chdir=environments/production plan -out=tfplan.binary
+   terraform -chdir=environments/production apply tfplan.binary
+   ```
+6. **CI/CD & Cleanup**
+   - Automated validation runs via [.github/workflows/terraform-ci-cd.yml](./.github/workflows/terraform-ci-cd.yml) and [azure-pipelines.yml](./azure-pipelines.yml).
+   - Destroy environment: `terraform -chdir=environments/production destroy`.
 ---
 
 ## ?? Author & Architecture Inquiries
